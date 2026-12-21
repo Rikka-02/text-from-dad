@@ -20,10 +20,18 @@ type DadTextCandidate = {
 
 const dadTextCandidates: DadTextCandidate[] = [
   {
-    text: "Your mother read that out loud at dinner, so now your aunt knows too. Anyway, proud of you. 👍 -Dad",
-    laugh: 9,
+    // Escalation is the joke: a private text becomes family news in one
+    // sentence, then dad pivots to blunt pride as if nothing happened.
+    text: "Your mother read that out loud at dinner, so now your aunt knows, and she told the group chat. Anyway, proud of you. 👍 -Dad",
+    laugh: 10,
     authenticity: 10,
     originality: 9,
+  },
+  {
+    text: "ok. i showed your photo to a man at the hardware store. he said 'nice.' anyway call sunday. -dad",
+    laugh: 8,
+    authenticity: 9,
+    originality: 8,
   },
   {
     text: "ok 👍 also the thermostat was on 74. i know it was you. it's always you. love, dad",
@@ -73,12 +81,20 @@ function scoreDadText(candidate: DadTextCandidate): number {
   // Laugh first, then authenticity, then originality; a small bonus for
   // signing the text, the surest tell of a dad with a phone in his hand.
   const signedBonus = /- ?dad$/i.test(candidate.text) ? 2 : 0;
-  const lengthPenalty = candidate.text.length > 130 ? 1 : 0;
+  // A lone thumbs-up dropped mid-sentence is peak dad texting.
+  const thumbsUpBonus = candidate.text.includes("👍") ? 1 : 0;
+  // Naming other family members makes the reply feel overheard, not written.
+  const familyBonus = /\b(mother|aunt|group chat)\b/i.test(candidate.text)
+    ? 1
+    : 0;
+  const lengthPenalty = candidate.text.length > 140 ? 1 : 0;
   return (
     candidate.laugh * 3 +
     candidate.authenticity * 2 +
     candidate.originality * 2 +
-    signedBonus -
+    signedBonus +
+    thumbsUpBonus +
+    familyBonus -
     lengthPenalty
   );
 }
